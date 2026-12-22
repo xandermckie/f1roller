@@ -2,6 +2,20 @@
 
 Unofficial fan F1 fantasy team builder and 2026 season simulator. Roll a constructor and decade, pick from that roster pool, build your team across many rolls, simulate the full season, and compare against the theoretical best squad and the real 2026 grid. See [docs/GAME_RULES.md](docs/GAME_RULES.md) for how team building works.
 
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Drafting a 12-slot F1 team, simulating the season, and finishing P1" width="820">
+</p>
+
+| Race by race results | Season verdict |
+| --- | --- |
+| ![Race by race results](docs/media/race.png) | ![Season verdict](docs/media/results.png) |
+
+How a game goes:
+
+1. **Draw.** Each draw gives you one constructor from one decade. You keep one card.
+2. **Fill 12 slots.** Two drivers, a reserve, chassis, engine, team principal, engineers, sponsors, and more.
+3. **Race.** Simulate 16 rounds against rival teams, then see how you did.
+
 **Created by [Xander McKie](https://github.com/xandermckie)**
 
 ## Stack
@@ -15,13 +29,19 @@ Unofficial fan F1 fantasy team builder and 2026 season simulator. Roll a constru
 ### Backend
 
 ```bash
-cd backend
+git clone https://github.com/xandermckie/f1roller.git
+cd f1roller/backend
 pip install -r requirements.txt
 python ../scripts/import_roster_master.py
+python -m app.jobs.sync_openf1        # downloads the race calendar
 uvicorn app.main:app --reload --port 8000
 ```
 
+Do not skip the calendar step. Without it you can draft a team, but the season has no races to simulate.
+
 ### Frontend
+
+In a second terminal, from the repo root:
 
 ```bash
 cd frontend
