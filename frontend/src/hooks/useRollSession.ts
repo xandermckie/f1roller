@@ -211,14 +211,17 @@ export function useRollSession(initialGameMode?: GameMode): {
   const startSimulation = lockTeam;
 
   const simulateNextRound = useCallback(async (): Promise<{ ok: boolean; isComplete: boolean }> => {
-    const payload = buildTeamPayload(session);
+    // Read the latest session: auto-run awaits this in a loop, so a captured
+    // `session` would stay on the same round forever.
+    const latest = sessionRef.current;
+    const payload = buildTeamPayload(latest);
     if (!payload) {
       setError("Fill all 12 slots before simulating");
       return { ok: false, isComplete: false };
     }
 
-    const nextRound = session.simProgress.currentRound + 1;
-    if (nextRound > session.simProgress.maxRounds) {
+    const nextRound = latest.simProgress.currentRound + 1;
+    if (nextRound > latest.simProgress.maxRounds) {
       return { ok: false, isComplete: false };
     }
 
@@ -227,9 +230,9 @@ export function useRollSession(initialGameMode?: GameMode): {
     try {
       const result = await simulateRound(
         payload,
-        session.sessionSeed,
+        latest.sessionSeed,
         nextRound,
-        session.gameMode,
+        latest.gameMode,
       );
       setSession((current) => {
         const revealedRaces = [...current.simProgress.revealedRaces, result.race];
@@ -256,7 +259,7 @@ export function useRollSession(initialGameMode?: GameMode): {
     } finally {
       setLoading(false);
     }
-  }, [session]);
+  }, []);
 
   const resetSession = useCallback(() => {
     clearSession();

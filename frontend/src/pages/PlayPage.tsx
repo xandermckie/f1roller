@@ -431,7 +431,8 @@ export function PlayPage(): React.ReactElement {
         navigate("/results");
         break;
       }
-      if (!autoRunRef.current) break;
+      // Stop on an error instead of retrying the same round forever.
+      if (!result.ok || !autoRunRef.current) break;
       // Brief pause so the UI can update between rounds
       await new Promise<void>((resolve) => setTimeout(resolve, 600));
     }
